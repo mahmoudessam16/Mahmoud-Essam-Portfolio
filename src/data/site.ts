@@ -16,7 +16,7 @@ export const person = {
   fullName: "Mahmoud Essam Mourad",
   mark: "ESSAM",
   role: "Full-Stack Software Engineer",
-  location: "Cairo, EG",
+  location: "Heliopolis, Cairo, EG",
   email: "mahmoudemourad29@gmail.com",
   github: "https://github.com/mahmoudessam16",
   linkedin: "https://www.linkedin.com/in/mahmoud-essam-mourad",
@@ -26,10 +26,11 @@ export const person = {
 } as const;
 
 export const hero = {
-  index: "Entry 001",
-  headline: ["I break complex systems into", "clean, human-centric", "software."],
-  sub: "Full-Stack Software Engineer turning tangled business problems into simple, maintainable systems.",
-  stack: ["Laravel", "PHP", "Filament", "Node.js", "React", "Next.js", "TypeScript", "MySQL", "MongoDB"],
+  /** Two-line heading: name, then title beneath it (italic, red ink). */
+  heading: ["Mahmoud Essam", "Software Engineer"],
+  sub: "Full-stack engineer in Cairo shipping fast, maintainable web apps with Laravel and React, from database to UI.",
+  /** Headline skills only; the full stack lives in the Skills section. */
+  stack: ["Laravel", "React", "Next.js", "TypeScript"],
 } as const;
 
 export type Study = {
@@ -75,10 +76,19 @@ export const studies: Study[] = [
     title: "Internal CRM & Biometric Attendance ERP",
     context: "Generator Design Agency",
     year: "2026",
-    role: "Sole engineer: architecture to servers",
+    role: "Sole Engineer — Architecture to Servers",
     summary:
       "One internal platform for clients, people and time, built from an empty repository by one engineer.",
-    stack: ["Laravel", "Filament", "Livewire", "MySQL", "Hikvision", "Webhooks", "DigitalOcean", "Nginx"],
+    stack: [
+      "Laravel",
+      "Filament",
+      "Livewire",
+      "MySQL",
+      "Hikvision",
+      "Webhooks",
+      "DigitalOcean",
+      "Nginx",
+    ],
     scramble: "R U F' L D' B R' U'",
     problem:
       "Attendance came from a Hikvision face and fingerprint terminal, but turning raw punches into overtime, leave and clean timesheets was manual work. The company also needed a CRM, and its sites lived on slow shared hosting.",
@@ -144,7 +154,8 @@ export const studies: Study[] = [
     context: "Cartivaa · personal project",
     year: "2025",
     role: "Design, build and deploy",
-    summary: "A full-stack store with catalog, orders, admin roles and background jobs.",
+    summary:
+      "A full-stack store with catalog, orders, admin roles and background jobs.",
     stack: ["Next.js", "TypeScript", "MongoDB", "Clerk", "Inngest"],
     scramble: "U' R B L' F D' R' U",
     problem:
@@ -173,6 +184,71 @@ export const studies: Study[] = [
   },
 ];
 
+export type Portrait = {
+  alt: string;
+  /**
+   * The taped photo card in the hero. Any photo works (JPG or PNG);
+   * it is shown in full colour, cropped to 4:5 from the top.
+   * Put it in /public/ and set, e.g.
+   *   image: { src: "/portrait-2026.png", width: 600, height: 1085 }
+   * Use a new file name when you swap photos, so caches don't show the old one.
+   */
+  image?: { src: string; width: number; height: number };
+};
+
+export const portrait: Portrait = {
+  alt: "Portrait of Mahmoud Essam",
+  image: { src: "/portrait-2026.png", width: 600, height: 1085 },
+};
+
+/** Work log, from the CV. One concise impact line per role. */
+export type Role = {
+  company: string;
+  role: string;
+  start: string;
+  end: string;
+  current?: boolean;
+  mode: string;
+  impact: string;
+};
+
+export const roles: Role[] = [
+  // newest first
+  {
+    company: "Generator",
+    role: "Full-Stack Software Engineer",
+    start: "Aug 2026",
+    end: "Now",
+    current: true,
+    mode: "Full-time · Cairo",
+    impact: "Built the company CRM and attendance system solo in ~6 weeks.",
+  },
+  {
+    company: "Prismatecs",
+    role: "Full-Stack Software Engineer",
+    start: "Nov 2025",
+    end: "Jun 2026",
+    mode: "Hybrid · Cairo",
+    impact: "Rental module and RBAC for a 1,500-organization ERP.",
+  },
+  {
+    company: "Gorilla Vibe",
+    role: "Full-Stack Developer",
+    start: "Aug 2025",
+    end: "Oct 2025",
+    mode: "Remote · 3-mo contract",
+    impact: "Delivered a CMS solo: Next.js, Node.js, REST APIs, admin RBAC.",
+  },
+  {
+    company: "Information Technology Institute (ITI)",
+    role: "Full-Stack Trainee",
+    start: "Feb 2025",
+    end: "Jul 2025",
+    mode: "Full-stack MERN · Trainee",
+    impact: "Intensive full-stack MERN scholarship; awarded Best Graduation Project.",
+  },
+];
+
 export const about = {
   title: "The human behind the logic",
   paragraphs: [
@@ -183,7 +259,7 @@ export const about = {
   meta: [
     { k: "Stack", v: "Laravel · React · Next.js" },
     { k: "Approach", v: "Paper first, code second" },
-    { k: "Location", v: "Cairo, Egypt · open to remote" },
+    { k: "Location", v: "Heliopolis, Cairo, Egypt · open to remote" },
     { k: "Cube PB", v: "1:24" },
   ],
 } as const;

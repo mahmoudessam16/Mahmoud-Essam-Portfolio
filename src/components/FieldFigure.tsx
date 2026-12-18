@@ -28,7 +28,7 @@ export function FieldFigure({ figure, id, tilt = -0.6 }: { figure: Fig; id: stri
           </>
         )}
       </div>
-      <figcaption className="mt-3 font-mono text-[11.5px] tracking-[0.06em] text-muted">{figure.caption}</figcaption>
+      <figcaption className="meta mt-3">{figure.caption}</figcaption>
     </figure>
   );
 }
@@ -36,16 +36,18 @@ export function FieldFigure({ figure, id, tilt = -0.6 }: { figure: Fig; id: stri
 /** Boxes and arrows, drawn in the same ink as the planet. */
 type SketchProps = { steps: string[]; label: string; uid: string; className?: string };
 
-const MONO = "var(--font-jetbrains), monospace";
+const MONO = "var(--font-jakarta), sans-serif";
+/** Hand-noted annotation: Jakarta italic in teal. */
+const NOTE = { fontFamily: "var(--font-jakarta), sans-serif", fontStyle: "italic", fontWeight: 400 } as const;
 
 function Defs({ uid }: { uid: string }) {
   return (
     <defs>
       <pattern id={`grid-${uid}`} width="18" height="18" patternUnits="userSpaceOnUse">
-        <path d="M18 0H0V18" fill="none" stroke="#4a6f8a" strokeOpacity="0.08" />
+        <path d="M18 0H0V18" fill="none" stroke="#b91c1c" strokeOpacity="0.08" />
       </pattern>
       <marker id={`arrow-${uid}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-        <path d="M0 0 8 4 0 8" fill="none" stroke="#4a6f8a" strokeWidth="1.2" />
+        <path d="M0 0 8 4 0 8" fill="none" stroke="#b91c1c" strokeWidth="1.2" />
       </marker>
     </defs>
   );
@@ -67,20 +69,20 @@ function Sketch({ steps, label, uid, className }: SketchProps) {
         const x = 24 + i * (bw + gap);
         return (
           <g key={s}>
-            <rect x={x} y={y} width={bw} height={54} rx="3" fill="#faf8f3" stroke="#1e242b" strokeOpacity="0.75" />
-            <text x={x + bw / 2} y={y + 32} textAnchor="middle" fontFamily={MONO} fontSize={n > 4 ? 11.5 : 13} fill="#1e242b">
+            <rect x={x} y={y} width={bw} height={54} rx="3" fill="#fffae3" stroke="#111111" strokeOpacity="0.75" />
+            <text x={x + bw / 2} y={y + 32} textAnchor="middle" fontFamily={MONO} fontSize={n > 4 ? 11.5 : 13} fill="#111111">
               {s}
             </text>
-            <text x={x + 8} y={y - 10} fontFamily={MONO} fontSize="10" fill="#526473">
+            <text x={x + 8} y={y - 10} fontFamily={MONO} fontSize="10" fill="#4a4536">
               {String(i + 1).padStart(2, "0")}
             </text>
             {i < n - 1 && (
-              <line x1={x + bw + 4} y1={y + 27} x2={x + bw + gap - 4} y2={y + 27} stroke="#4a6f8a" strokeWidth="1.2" markerEnd={`url(#arrow-${uid})`} />
+              <line x1={x + bw + 4} y1={y + 27} x2={x + bw + gap - 4} y2={y + 27} stroke="#b91c1c" strokeWidth="1.2" markerEnd={`url(#arrow-${uid})`} />
             )}
           </g>
         );
       })}
-      <text x={W - 24} y={H - 18} textAnchor="end" fontFamily="var(--font-caveat), cursive" fontSize="20" fill="#4a6f8a">
+      <text x={W - 24} y={H - 18} textAnchor="end" {...NOTE} fontSize="15" fill="#b91c1c">
         sketch — screenshot to follow
       </text>
     </svg>
@@ -105,20 +107,20 @@ function SketchVertical({ steps, label, uid, className }: SketchProps) {
         const y = top + i * (bh + gap);
         return (
           <g key={s}>
-            <text x={x - 14} y={y + 25} textAnchor="end" fontFamily={MONO} fontSize="11" fill="#526473">
+            <text x={x - 14} y={y + 25} textAnchor="end" fontFamily={MONO} fontSize="11" fill="#4a4536">
               {String(i + 1).padStart(2, "0")}
             </text>
-            <rect x={x} y={y} width={bw} height={bh} rx="3" fill="#faf8f3" stroke="#1e242b" strokeOpacity="0.75" />
-            <text x={x + bw / 2} y={y + 25} textAnchor="middle" fontFamily={MONO} fontSize="13" fill="#1e242b">
+            <rect x={x} y={y} width={bw} height={bh} rx="3" fill="#fffae3" stroke="#111111" strokeOpacity="0.75" />
+            <text x={x + bw / 2} y={y + 25} textAnchor="middle" fontFamily={MONO} fontSize="13" fill="#111111">
               {s}
             </text>
             {i < steps.length - 1 && (
-              <line x1={x + bw / 2} y1={y + bh + 3} x2={x + bw / 2} y2={y + bh + gap - 3} stroke="#4a6f8a" strokeWidth="1.2" markerEnd={`url(#arrow-${uid})`} />
+              <line x1={x + bw / 2} y1={y + bh + 3} x2={x + bw / 2} y2={y + bh + gap - 3} stroke="#b91c1c" strokeWidth="1.2" markerEnd={`url(#arrow-${uid})`} />
             )}
           </g>
         );
       })}
-      <text x={W - 20} y={H - 16} textAnchor="end" fontFamily="var(--font-caveat), cursive" fontSize="19" fill="#4a6f8a">
+      <text x={W - 20} y={H - 16} textAnchor="end" {...NOTE} fontSize="14" fill="#b91c1c">
         sketch — screenshot to follow
       </text>
     </svg>

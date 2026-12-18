@@ -3,28 +3,27 @@ import { Reveal } from "./Reveal";
 
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-title" className="mx-auto max-w-6xl scroll-mt-16 border-t border-rule-strong pl-8 pr-5 pt-16 pb-24 md:pl-20 md:pr-8 md:pt-24 md:pb-32">
-      <div className="grid gap-12 lg:grid-cols-[150px_1fr] lg:gap-x-12">
-        <p className="meta">§ 02</p>
-        <div className="max-w-3xl">
+    <section id="about" aria-labelledby="about-title" className="rule-above mx-auto max-w-6xl scroll-mt-16 pl-8 pr-5 pt-16 pb-24 md:pl-20 md:pr-8 md:pt-24 md:pb-32">
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[150px_1fr]">
+        <div className="max-w-3xl lg:col-start-2">
           <Reveal>
-            <h2 id="about-title" className="font-serif text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.05]">
+            <h2 id="about-title" className="t-h2">
               {about.title}
             </h2>
           </Reveal>
-          <Reveal delay={0.08} className="mt-10 space-y-6 text-[1.15rem] leading-8">
+          <Reveal delay={0.08} className="mt-8 space-y-8">
             {about.paragraphs.map((t, i) => (
-              <p key={i} className={i === 0 ? "font-serif text-[1.45rem] leading-9" : undefined}>
+              <p key={i} className={i === 0 ? "t-intro" : "t-text text-lg"}>
                 {t}
               </p>
             ))}
           </Reveal>
           <Reveal delay={0.14}>
-            <dl className="mt-12 grid gap-x-8 gap-y-5 border-t border-rule-strong pt-8 sm:grid-cols-2">
+            <dl className="rule-above mt-16 grid gap-x-8 pt-8 sm:grid-cols-2 lg:grid-cols-[auto_1fr] lg:gap-x-14">
               {about.meta.map((m) => (
-                <div key={m.k} className="flex items-baseline gap-3 font-mono text-[13px]">
-                  <dt className="w-20 shrink-0 tracking-[0.1em] text-muted uppercase">{m.k}</dt>
-                  <dd className="text-ink">{m.v}</dd>
+                <div key={m.k} className="flex gap-3 text-[14px]">
+                  <dt className="meta t-mono w-20 shrink-0">{m.k}</dt>
+                  <dd className="t-mono-lg text-ink lg:whitespace-nowrap">{m.v}</dd>
                 </div>
               ))}
             </dl>

@@ -1,22 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f6f3ec;
-  --color-paper-2: #faf8f3;
-  --color-ink: #1e242b;
-  --color-muted: #526473;
-  --color-accent: #4a6f8a;
-  --color-rule: rgb(74 111 138 / 0.14);
-  --color-rule-strong: rgb(74 111 138 / 0.3);
+  --color-paper: #fbf1c1;
+  --color-paper-2: #fffae3;
+  --color-ink: #111111;
+  --color-muted: #4a4536;
+  --color-accent: #b91c1c; /* red ink, matched to the tie in the portrait */
+  --color-accent-hot: #dc2626; /* hover / active state of the red ink */
+  /* Third ink, used very sparingly (~5%): margin marks and corrections only. */
+  --color-ink-red: #b91c1c; /* same red: one accent ink */
+  --color-rule: rgb(0 71 171 / 0.22);       /* legal-pad blue rules */
+  --color-rule-strong: rgb(17 17 17 / 0.55); /* dividers */
 
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-hand: var(--font-caveat), cursive;
+  /* One family: Plus Jakarta Sans. serif/mono point at it too, so nothing can drift. */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: var(--font-sans);
 }
 
 :root {
-  --line: 32px; /* ruled-line pitch */
+  --rule: 32px; /* ruled-line pitch: drives the paper AND the type (see Baseline grid) */
   color-scheme: light;
 }
 
@@ -38,7 +41,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-::selection { background: rgb(74 111 138 / 0.22); }
+::selection { background: rgb(185 28 28 / 0.22); }
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
@@ -57,8 +60,8 @@ body {
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(to right, transparent 0 calc(var(--margin) - 1px), rgb(74 111 138 / 0.22) calc(var(--margin) - 1px) var(--margin), transparent var(--margin)),
-    repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), var(--color-rule) calc(var(--line) - 1px) var(--line));
+    linear-gradient(to right, transparent 0 calc(var(--margin) - 1px), rgb(185 28 28 / 0.5) calc(var(--margin) - 1px) var(--margin), transparent var(--margin)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), var(--color-rule) calc(var(--rule) - 1px) var(--rule));
   --margin: 20px;
 }
 @media (min-width: 768px) { .notebook::before { --margin: 56px; } }
@@ -67,37 +70,329 @@ body {
   .notebook > * { position: relative; z-index: 2; }
 }
 
-.planet-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 0 !important;
+/* ── Margin doodles ────────────────────────────────────────
+   Small pen sketches around the Hero, under the ruled lines.
+   Static ink: no animation, no extra layers, clipped to their own box. */
+.doodle-layer {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 100svh;
+  z-index: 0;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 1.2s ease;
 }
-.planet-layer[data-ready] { opacity: 1; }
-@media (max-width: 767px) {
-  .planet-layer[data-ready] { opacity: 0.55; }
+.doodle {
+  position: absolute;
+  color: var(--color-ink);
+  opacity: 0.32; /* faint ink, well under the text */
+  rotate: var(--tilt, 0deg);
+  pointer-events: none;
+}
+/* One pen for every sketch, whatever its size. */
+.doodle * { stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
+
+/* ── Header wordmark + CV button: hidden at the top, fade in on scroll ── */
+.header-fade {
+  opacity: 0;
+  translate: 0 4px;
+  pointer-events: none;
+  transition: opacity 0.35s ease, translate 0.35s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.header-fade[data-show] { opacity: 1; translate: 0 0; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .header-fade { transition: none; } }
+
+/* ── Hero portrait entrance: sticker waddles in ────────────
+   Only the portrait animates (the text renders statically). It rests
+   fully off the right edge of the viewport until Hero.tsx adds .is-landed
+   (html[data-intro="off"]); the animation then starts at once (no delay)
+   from that same pose, leaves it after only 200ms, and steps left over
+   the rest of the 2s in even held poses (360ms each),
+   rocking clockwise / counter-clockwise with a small up-down wiggle,
+   each rock smaller than the last, and is pressed down at 2.5deg.
+   transform only, on this outer wrapper's own layer; the filtered sticker
+   inside is painted once. */
+.hero-toss {
+  position: relative;
+  /* Start pose = the 0% keyframe: fully off-screen right
+     (overflow-x: clip, no scrollbar). */
+  transform: translate(max(calc(100% + 300px), calc(50vw - 60px)), -10px) rotate(14deg);
+  opacity: 1; /* never fades: the sticker is moved, not revealed */
+  will-change: transform;
+}
+/* steps(1, end): each pose is held, then the sticker jumps to the next,
+   like a physical sticker lifted and pressed down frame by frame. */
+.hero-toss.is-landed { animation: sticker-place 2s steps(1, end) 0ms both; }
+@keyframes sticker-place {
+  /* Fully off-screen right at every width: own width + 300px covers the
+     small/medium layouts, 50vw − 60px the wide centred one (1440: 660px,
+     ~640 needed; 1920: 900px, ~860 needed). Held only briefly (0–10%). */
+  0%   { transform: translate(max(calc(100% + 300px), calc(50vw - 60px)), -10px) rotate(14deg); }
+  10%  { transform: translate(260px, 6px) rotate(-11deg); }
+  28%  { transform: translate(190px, -6px) rotate(9deg); }
+  46%  { transform: translate(130px, 4px) rotate(-7deg); }
+  64%  { transform: translate(75px, -3px) rotate(5deg); }
+  82%  { transform: translate(30px, 2px) rotate(-3deg); }
+  100% { transform: translate(0, 0) rotate(2.5deg); }
 }
 
-/* Small mono metadata used everywhere. */
-.meta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+/* Paperclip: back wire under the cutout, inner loop over it (Hero.tsx).
+   Clipped onto the top edge of the right shoulder, which in the image
+   runs down-right at ~14deg through (480, 347) of 600 × 1085, i.e. 80% /
+   32%: the clip's edge-crossing point (11px, 30px) sits there and the
+   clip turns 14deg to stand square to that contour. Both halves run the
+   same animation, so they move as one clip: once the portrait has
+   settled it shows just off the shoulder, hovers, then slides in along
+   its own axis (14deg off vertical) and clips on. translate/opacity only. */
+.paperclip {
+  position: absolute;
+  top: calc(32% - 30px);
+  left: calc(80% - 11px);
+  width: 22px;
+  height: 64px;
+  transform-origin: 11px 30px;
+  rotate: 14deg;
+  pointer-events: none;
+  opacity: 0;
+}
+.paperclip-back { z-index: 0; }
+.paperclip-front { z-index: 2; }
+.is-landed .paperclip { animation: clip-on 0.85s ease-in-out 2.05s both; }
+@keyframes clip-on {
+  0%   { opacity: 0; translate: 8px -33px; }
+  25%  { opacity: 1; translate: 6px -23px; }
+  55%  { opacity: 1; translate: 6px -23px; }
+  100% { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-toss, .hero-toss.is-landed { transform: rotate(2.5deg); animation: none; }
+  .paperclip, .is-landed .paperclip { opacity: 1; animation: none; }
+}
+
+/* ── Hero actions ──────────────────────────────────────────
+   Primary: a strip of red tape with torn ends, 38px tall: it overhangs
+   its one-rule (32px) row by 3px each side, so layout stays on the grid.
+   Secondary: bold link over a hand-drawn dashed underline. */
+.tape-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  height: 38px;
+  margin-block: -3px;
+  padding: 0 24px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--color-paper-2);
+  background:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.12), transparent 45%, rgb(0 0 0 / 0.08)),
+    var(--color-accent);
+  rotate: -1.5deg;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 25%, calc(100% - 3px) 50%, 100% 75%, calc(100% - 4px) 100%, 4px 100%, 0 75%, 3px 50%, 0 25%);
+  transition: rotate 0.2s ease, background-color 0.2s ease;
+}
+.tape-label svg { transition: translate 0.2s ease; }
+.tape-label:hover,
+.tape-label:focus-visible {
+  rotate: 0deg;
+  background-color: var(--color-ink);
+}
+.tape-label:hover svg,
+.tape-label:focus-visible svg { translate: 0 2px; }
+/* Hand-drawn red-ink arrow pointing right at the Hero's Download CV tape
+   (Hero.tsx): thin solid stroke, static. Starts above the button's left
+   side and arcs down; its tip lands level with the tape's middle. */
+.cv-arrow {
+  position: absolute;
+  top: -21px;
+  right: calc(100% + 2px);
+  width: 56px;
+  height: 48px;
+  color: var(--color-accent);
+  stroke-width: 1.6px;
+  pointer-events: none;
+}
+/* Compact size for the header's CV tape: the same .tape-label (colour,
+   sheen, torn clip-path, tilt, hover), only smaller to fit the 64px bar. */
+.tape-label-sm {
+  gap: 6px;
+  height: 26px;
+  margin-block: 0;
+  padding: 0 14px;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+/* In the header it also fades in on scroll: keep both transitions. */
+.tape-label.header-fade {
+  transition: opacity 0.35s ease, translate 0.35s ease, rotate 0.2s ease, background-color 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) { .tape-label.header-fade { transition: none; } }
+
+.ink-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-ink);
+  transition: color 0.2s ease;
+}
+.ink-link svg {
+  position: absolute;
+  left: -3px;
+  bottom: 0;
+  width: calc(100% + 6px);
+  height: 8px;
+  overflow: visible;
+}
+.ink-link path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-dasharray 0.3s ease;
+}
+.ink-link:hover,
+.ink-link:focus-visible { color: var(--color-accent); }
+.ink-link:hover path,
+.ink-link:focus-visible path { stroke-dasharray: 9 0; }
+@media (prefers-reduced-motion: reduce) {
+  .tape-label, .tape-label svg, .ink-link, .ink-link path { transition: none; }
+}
+
+/* ── Hero portrait sticker ─────────────────────────────────
+   The transparent cut-out gets a die-cut cream border (four stacked
+   3px shadows), a thin ink edge, and a hard paper-cut shadow. Every pass
+   is zero-blur (no blur kernel to compute), and the tilt lives on the
+   parent .hero-toss: this element has no will-change, so the filter is
+   painted into the parent's layer once instead of being re-run live on
+   its own layer while it moves. */
+.portrait-sticker {
+  position: relative;
+  z-index: 1;
+  --sticker-edge:
+    drop-shadow(0 3px 0 #fffae3) drop-shadow(0 -3px 0 #fffae3)
+    drop-shadow(3px 0 0 #fffae3) drop-shadow(-3px 0 0 #fffae3)
+    drop-shadow(0 1px 0 rgb(17 17 17 / 0.75)) drop-shadow(0 -1px 0 rgb(17 17 17 / 0.75))
+    drop-shadow(1px 0 0 rgb(17 17 17 / 0.75)) drop-shadow(-1px 0 0 rgb(17 17 17 / 0.75));
+  filter: var(--sticker-edge) drop-shadow(4px 5px 0 rgb(17 17 17 / 0.16));
+}
+
+/* ── Baseline grid ─────────────────────────────────────────
+   The paper is ruled every --rule (32px), at y = 32k − 1 from the top of
+   the page. Every block in the content has a height that is a multiple of
+   --rule (line-heights 32/64, margins and paddings 0/32/64/96…, 1px lines
+   drawn as shadows, irregular boxes padded by <Snap>), so every block
+   starts on the grid. Each type style below then nudges its ink down by
+   the distance from its line box to its baseline, measured in Chromium,
+   so the baselines land exactly on the rules. `relative` + `top` moves
+   the ink without moving the layout. Apply them to leaf text blocks. */
+.t-mono, .t-mono-lg, .t-ui, .t-text, .t-lead, .t-serif-lead, .t-intro,
+.t-figure, .t-h3, .t-h2, .t-h1 {
+  position: relative;
+  top: var(--shift);
+  line-height: var(--rule);
+}
+/* Shifts measured for Plus Jakarta Sans in Chromium (line box top → baseline). */
+/* 11–12px: metadata, dates, captions */
+.t-mono      { --shift: 11px; }
+/* 14–16px: details, email */
+.t-mono-lg   { --shift: 9px; }
+/* 15px: buttons, links, the case-study role line */
+.t-ui        { --shift: 9px; font-size: 15px; }
+/* 17–18px: body copy */
+.t-text      { --shift: 8px; }
+/* 18 → 20px: lead paragraphs */
+.t-lead      { --shift: 8px; font-size: 18px; }
+/* 20px italic: approach lead-ins */
+.t-serif-lead { --shift: 7px; font-size: 20px; font-style: italic; }
+/* 22px: first paragraph of About */
+.t-intro     { --shift: 6px; font-size: 22px; letter-spacing: -0.01em; }
+/* 28px: metric figures */
+.t-figure    { --shift: 4px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+/* Headings: one or two rules per line */
+.t-h3 { --shift: 5px;  font-size: 24px; }
+.t-h2 { --shift: 17px; font-size: 36px; line-height: calc(var(--rule) * 2); }
+.t-h1 { --shift: 12px; font-size: 48px; line-height: calc(var(--rule) * 2); }
+.t-h1, .t-h2, .t-h3 { font-weight: 500; letter-spacing: -0.025em; }
+/* Secondary words in a heading: regular italic, in the accent ink where set */
+:is(.t-h1, .t-h2, .t-h3, .t-intro) em { font-weight: 400; }
+/* No single-word orphans in headings */
+.t-h1, .t-h2, .t-h3 { text-wrap: balance; }
+/* Hero name on phones: 40/64, so "Mahmoud Essam" stays on one line */
+@media (max-width: 767px) {
+  .t-h1.t-h1-compact { --shift: 15px; font-size: 40px; }
+}
+@media (min-width: 768px) {
+  .t-lead { --shift: 7px; font-size: 20px; }
+  /* Case-study titles: 30px on a single rule, so a title reads as one line */
+  .t-h3 { --shift: 3px; font-size: 30px; }
+  .t-h2 { --shift: 10px; font-size: 52px; }
+  .t-h1 { --shift: 7px; font-size: 60px; }
+}
+
+/* Hero headline: bold display type on two-rule lines. Shift follows the
+   measured metrics of the styles above (shift = 31px − 0.4 × size on a
+   64px line), sized per breakpoint so "Software Engineer" fits its column
+   next to the portrait. */
+.t-hero {
+  position: relative;
+  top: var(--shift);
+  line-height: calc(var(--rule) * 2);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  --shift: 15px; font-size: 40px;
+}
+/* Name stays 700 as the anchor; the title is a lighter 500 italic for contrast. */
+.t-hero em { font-weight: 500; }
+@media (min-width: 1024px) { .t-hero { --shift: 9px; font-size: 56px; } }
+@media (min-width: 1280px) { .t-hero { --shift: 4px; font-size: 68px; } }
+
+/* Ledger cells (case-study metrics): four rules tall. One empty rule above
+   the figure and one below the label, so neither touches a border; the
+   top line sits on the rule above, the bottom line on the cell's last rule. */
+.ledger-cell {
+  height: calc(var(--rule) * 4);
+  padding-top: var(--rule);
+  background: var(--color-paper-2);
+  --l: var(--color-rule-strong);
+  box-shadow: 0 -1px 0 var(--l), inset 0 -1px 0 var(--l), inset 1px 0 0 var(--l), inset -1px 0 0 var(--l);
+}
+@media (min-width: 640px) {
+  .ledger-cell { box-shadow: 0 -1px 0 var(--l), inset 0 -1px 0 var(--l), inset 1px 0 0 var(--l); }
+  .ledger-cell:last-child { box-shadow: 0 -1px 0 var(--l), inset 0 -1px 0 var(--l), inset 1px 0 0 var(--l), inset -1px 0 0 var(--l); }
+}
+
+/* Work-log rows: a faint ink divider drawn on the rule the row starts on. */
+.ledger-row { box-shadow: 0 -1px 0 rgb(17 17 17 / 0.14); }
+
+/* A 1px line that sits ON the rule just above the box, without adding height. */
+.rule-above { box-shadow: 0 -1px 0 var(--color-rule-strong); }
+
+/* Small mono metadata used everywhere. In the components layer so
+   utilities (text-accent, normal-case, tracking-*) can override it. */
+@layer components {
+  .meta {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
 }
 
 .tag {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   line-height: 1;
-  padding: 6px 9px;
-  border: 1px solid var(--color-rule-strong);
+  padding: 6px 9px 5px;
+  border: 1px solid var(--color-ink);
   border-radius: 3px;
-  color: var(--color-muted);
-  background: rgb(250 248 243 / 0.7);
+  color: var(--color-ink);
+  background: rgb(255 250 227 / 0.7);
 }
 
 /* Ink stamp links: on hover the ink shifts, like a stamp pressed slightly off. */
@@ -105,31 +400,57 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
   padding: 11px 16px;
   border: 1.5px solid currentColor;
   border-radius: 4px;
-  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px rgb(74 111 138 / 0.35), 0 0 0 0 rgb(74 111 138 / 0);
+  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px rgb(185 28 28 / 0.35), 0 0 0 0 rgb(185 28 28 / 0);
   transition: color 0.25s ease, translate 0.25s ease, box-shadow 0.25s ease;
 }
 .stamp:hover,
 .stamp:focus-visible {
   color: var(--color-ink);
   translate: -1.5px -1.5px;
-  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px rgb(30 36 43 / 0.35), 3px 3px 0 0 rgb(74 111 138 / 0.28);
+  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px rgb(17 17 17 / 0.35), 3px 3px 0 0 rgb(185 28 28 / 0.28);
 }
 .stamp span { transition: translate 0.25s ease; }
 .stamp:hover span { translate: 2px -1px; }
+
+/* Ink-outline button: paper fill, charcoal rule; ink rises into it on hover. */
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  /* 22px line + 5px padding + 1.5px border: one ruled line tall, text on its centre line */
+  line-height: 22px;
+  padding: 5px 20px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 3px;
+  background: linear-gradient(var(--color-ink), var(--color-ink)) 0 100% / 100% 0 no-repeat, var(--color-paper-2);
+  box-shadow: 2px 2px 0 0 rgb(17 17 17 / 0.12);
+  transition: background-size 0.35s cubic-bezier(0.5, 0, 0.3, 1), color 0.25s ease, box-shadow 0.25s ease;
+}
+.btn-ink:hover,
+.btn-ink:focus-visible {
+  color: var(--color-paper-2);
+  background-size: 100% 100%, auto;
+  box-shadow: 3px 3px 0 0 rgb(185 28 28 / 0.28);
+}
+@media (prefers-reduced-motion: reduce) { .btn-ink { transition: none; } }
 
 .link-ink {
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   transition: background-size 0.25s ease;
 }
-.link-ink:hover { background-size: 0 1px; background-position: 100% 100%; }
+.link-ink { transition: background-size 0.25s ease, color 0.2s ease; }
+.link-ink:hover { background-size: 0 1px; background-position: 100% 100%; color: var(--color-accent-hot); }
 
 /* ── Mini Rubik's cube (CSS 3D, driven by scroll) ─────────── */
 /* The slot reserves the box; the stage is always 72px and is scaled
@@ -145,7 +466,7 @@ body {
   -webkit-perspective: 460px;
   isolation: isolate; /* own stacking context: no clipping by sticky parents */
   /* The shadow lives here: a filter on a preserve-3d element would flatten it. */
-  filter: drop-shadow(0 3px 3px rgb(30 36 43 / 0.18));
+  filter: drop-shadow(0 3px 3px rgb(17 17 17 / 0.18));
 }
 .cube-body {
   position: relative;
@@ -166,7 +487,7 @@ body {
 .cubie-face {
   position: absolute;
   inset: 0;
-  background: #1b2026;
+  background: #111111;
   border-radius: 2px;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
@@ -185,8 +506,8 @@ body {
   top: calc(100% + 12px);
   translate: -50% 4px;
   white-space: nowrap;
-  font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--color-paper-2);
   background: var(--color-ink);
@@ -215,7 +536,7 @@ body {
   .cube-slot:hover .cube-tip { translate: 0 0; }
 }
 
-/* Divider between field studies: a double notebook rule. */
+/* Divider between projects: a double notebook rule. */
 .study-rule {
   height: 4px;
   border-top: 1px solid var(--color-rule-strong);
@@ -228,8 +549,8 @@ body {
   margin: 0;
   padding: 12px 12px 14px;
   background: var(--color-paper-2);
-  border: 1px solid rgb(74 111 138 / 0.18);
-  box-shadow: 0 1px 2px rgb(92 74 50 / 0.08), 0 12px 28px -14px rgb(92 74 50 / 0.28);
+  border: 1.5px solid var(--color-ink);
+  box-shadow: 3px 3px 0 rgb(17 17 17 / 0.18);
 }
 .field-photo .tape {
   position: absolute;
@@ -239,13 +560,15 @@ body {
   height: 22px;
   translate: -50% 0;
   rotate: -2.5deg;
-  background: rgb(74 111 138 / 0.2);
-  border-left: 1px dashed rgb(74 111 138 / 0.25);
-  border-right: 1px dashed rgb(74 111 138 / 0.25);
-  backdrop-filter: blur(0.5px);
+  background: rgb(185 28 28 / 0.55);
+  border-left: 1px dashed rgb(185 28 28 / 0.6);
+  border-right: 1px dashed rgb(185 28 28 / 0.6);
 }
 
-/* ── Intro: the name is written onto the first ruled line ── */
+/* ── Intro: a fountain pen writes the name onto a ruled line ──
+   Intro.tsx drives the ink and the nib frame by frame and fades the
+   overlay at ~2.55s. The CSS fade below is only a safety net in case
+   scripts never run. */
 .intro {
   position: fixed;
   inset: 0;
@@ -253,36 +576,125 @@ body {
   display: grid;
   place-items: center;
   background: var(--color-paper);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), var(--color-rule) calc(var(--line) - 1px) var(--line));
-  animation: intro-out 0.4s ease 1.2s forwards;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), var(--color-rule) calc(var(--rule) - 1px) var(--rule));
+  animation: intro-out 0.45s ease 6s forwards;
+  transition: opacity 0.45s ease;
   cursor: pointer;
 }
+.intro[data-fade] { opacity: 0; }
 [data-intro="off"] .intro { display: none; }
 
-.intro-text {
-  font-family: var(--font-hand);
-  fill: transparent;
-  stroke: var(--color-ink);
-  stroke-width: 0.9;
-  stroke-dasharray: 900;
-  stroke-dashoffset: 900;
-  animation: intro-ink 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.1s forwards, intro-fill 0.3s ease 0.8s forwards;
-}
-.intro-sweep { animation: intro-sweep 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.1s both; }
-.intro-nib {
-  animation: intro-nib 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.1s both, intro-lift 0.25s ease 1.05s forwards;
-}
-.intro-rule { stroke-dasharray: 1; animation: intro-rule 0.5s ease both; }
+.intro-rule { stroke-dasharray: 1; animation: intro-rule 0.6s ease both; }
+.intro-nib { will-change: transform; }
 
-@keyframes intro-ink { to { stroke-dashoffset: 0; } }
-@keyframes intro-fill { to { fill: var(--color-ink); stroke-width: 0; } }
-@keyframes intro-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes intro-nib { from { transform: translateX(0); } to { transform: translateX(500px); } }
-@keyframes intro-lift { to { opacity: 0; transform: translate(510px, -14px); } }
 @keyframes intro-rule { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }
   .stamp, .stamp span, .cube-tip { transition: none; }
+}
+
+/* ── Case-study margin marks ───────────────────────────────
+   A faint pencil mark sits in the margin; when its stage is reached
+   the same stroke is inked over it, like ticking off a field log.
+   (.leader also gets Tailwind's `absolute` in the markup, so a stale
+   stylesheet can never drop it into the grid.) */
+.leader {
+  position: absolute;
+  left: calc(0.875rem - 0.5px);
+  width: 1px;
+  background: repeating-linear-gradient(to bottom, rgb(185 28 28 / 0.25) 0 4px, transparent 4px 9px);
+}
+@media (min-width: 768px) { .leader { left: calc(1.25rem - 0.5px); } }
+
+.ink-mark { margin-top: -2px; overflow: visible; }
+.ink-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.ink-mark[data-active] .ink-stroke { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ink-stroke { transition: none; }
+}
+
+/* ── Taped photo card (About margin) ─────────────────────── */
+.photo-card {
+  position: relative;
+  z-index: 1; /* opaque, sits above the ruled lines and the planet */
+  width: min(100%, var(--card-w, 180px));
+  padding: 9px;
+  rotate: -2deg;
+  background: var(--color-paper-2);
+  border: 1.5px solid var(--color-ink);
+  box-shadow: 3px 3px 0 rgb(17 17 17 / 0.18);
+}
+.photo-card .photo {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #f1ead0; /* the print paper behind the cut-out */
+}
+/* The portrait shows in its original colour. */
+.photo-card .photo img {
+  filter: none; /* full colour: the accent red is matched to it */
+}
+.photo-card figcaption {
+  padding: 9px 0 10px;
+  text-align: center;
+  font-size: 9.5px;
+}
+.photo-card .tape {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  left: 50%;
+  width: 66px;
+  height: 20px;
+  translate: -50% 0;
+  rotate: 3deg;
+  background: rgb(185 28 28 / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(185 28 28 / 0.35);
+}
+
+/* ── Pen-nib cursor + ink blot ─────────────────────────────
+   Native CSS cursor: zero JS, no lag, hotspot pinned to the red-inked
+   nib tip at (2, 2). Hold and drag on the paper to draw (PenCursor.tsx).
+   Interactive elements get the standard pointer / text cursors and never
+   draw. Fine pointers only — touch keeps defaults. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    --cursor-pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='translate(2 2) rotate(-45)' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M0 0L-4.6 8.6Q-5.6 12.4-4.2 15.6H4.2Q5.6 12.4 4.6 8.6Z' fill='%23111111' stroke='%23FFFAE3' stroke-width='.9'/%3E%3Cpath d='M0 2.2V9.4' stroke='%23FFFAE3' stroke-width='.8'/%3E%3Ccircle cx='0' cy='10.6' r='1.15' fill='%23FFFAE3'/%3E%3Cpath d='M0 0L-.9 1.7H.9Z' fill='%23B91C1C' stroke='%23B91C1C' stroke-width='.6'/%3E%3Crect x='-4.2' y='15.6' width='8.4' height='8' rx='1' fill='%23B91C1C' stroke='%23111111' stroke-width='.9'/%3E%3C/g%3E%3C/svg%3E") 2 2;
+    cursor: var(--cursor-pen), crosshair;
+  }
+  a, button, summary, label, select, [role="button"], [role="link"], [role="tab"],
+  [data-cursor="pointer"], .intro {
+    cursor: pointer;
+  }
+  input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"]), textarea, [contenteditable="true"] {
+    cursor: text;
+  }
+}
+
+/* Full-viewport ink layer for PenCursor: never takes pointer events. */
+.pen-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.ink-blot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
 }

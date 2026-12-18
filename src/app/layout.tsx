@@ -1,14 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { InkClick } from "@/components/InkClick";
+import { PenCursor } from "@/components/PenCursor";
 import { person, siteUrl } from "@/data/site";
 import "./globals.css";
 
-const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-newsreader", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
-const caveat = Caveat({ subsets: ["latin"], weight: ["500"], variable: "--font-caveat", display: "block" });
+// One family for the whole site; hierarchy comes from weight, size and tracking.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
 
-const title = `${person.name} — ${person.role}`;
+const title = person.name;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -22,7 +28,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#f6f3ec", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#fbf1c1", colorScheme: "light" };
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -37,12 +43,12 @@ const jsonLd = {
   knowsAbout: ["Laravel", "PHP", "Filament", "Node.js", "React", "Next.js", "TypeScript", "MySQL", "MongoDB"],
 };
 
-// Skip the intro on repeat visits in the same tab and for reduced motion.
-const boot = `try{if(sessionStorage.getItem("fs-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="off"}catch(e){}`;
+// The intro plays on every load; it is skipped only for reduced motion.
+const boot = `try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="off"}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${newsreader.variable} ${inter.variable} ${mono.variable} ${caveat.variable}`} suppressHydrationWarning>
+    <html lang="en" className={jakarta.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <noscript>
@@ -55,6 +61,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <InkClick />
+        <PenCursor />
       </body>
     </html>
   );

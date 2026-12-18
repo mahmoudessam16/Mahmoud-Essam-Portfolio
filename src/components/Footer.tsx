@@ -11,19 +11,21 @@ const stamps = [
 
 export function Footer() {
   return (
-    <footer id="contact" aria-labelledby="contact-title" className="mx-auto max-w-6xl scroll-mt-16 border-t border-rule-strong pl-8 pr-5 pt-16 md:pl-20 md:pr-8 md:pt-24">
-      <div className="grid gap-12 lg:grid-cols-[150px_1fr] lg:gap-x-12">
-        <p className="meta">§ 03</p>
-        <Reveal className="max-w-3xl">
-          <h2 id="contact-title" className="font-serif text-[clamp(2.2rem,5vw,4rem)] leading-[1.08]">
+    <footer id="contact" aria-labelledby="contact-title" className="rule-above mx-auto max-w-6xl scroll-mt-16 pl-8 pr-5 pt-16 md:pl-20 md:pr-8 md:pt-24">
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[150px_1fr]">
+        <Reveal className="max-w-3xl lg:col-start-2">
+          <h2 id="contact-title" className="t-h1">
             Got a complex problem to untangle? <em className="text-accent">Let&apos;s talk.</em>
           </h2>
-          <a href={`mailto:${person.email}`} className="link-ink mt-8 inline-block font-mono text-[15px] text-ink sm:text-base">
-            {person.email}
-          </a>
-          <ul className="mt-10 flex flex-wrap gap-3">
+          <p className="t-mono-lg mt-8 text-[15px] sm:text-base">
+            <a href={`mailto:${person.email}`} className="link-ink text-ink">
+              {person.email}
+            </a>
+          </p>
+          {/* Each stamp sits in a two-rule row, so wrapped rows stay on the grid. */}
+          <ul className="mt-8 flex flex-wrap gap-x-3">
             {stamps.map((s, i) => (
-              <li key={s.label} style={{ transform: `rotate(${i % 2 ? 0.6 : -0.6}deg)` }}>
+              <li key={s.label} className="flex h-16 items-center" style={{ transform: `rotate(${i % 2 ? 0.6 : -0.6}deg)` }}>
                 <a className="stamp" href={s.href} {...(s.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                   {s.label}
                   <span aria-hidden>{s.label === "Email" ? "→" : "↗"}</span>
@@ -34,11 +36,12 @@ export function Footer() {
         </Reveal>
       </div>
 
-      <div className="mt-28 flex flex-wrap items-center justify-between gap-4 border-t border-rule py-8">
-        <p className="meta flex items-center gap-2">
-          <Crosshair className="size-3.5 text-accent" /> {person.fullName} · {person.location}
+      <div className="rule-above mt-32 flex flex-wrap items-center justify-between gap-x-4 py-8">
+        <p className="meta t-mono">
+          <Crosshair className="mr-2 inline-block size-3.5 align-[-2px] text-accent" />
+          {person.fullName} · {person.location}
         </p>
-        <p className="meta">End of entry · {new Date().getFullYear()}</p>
+        <p className="meta t-mono">© {new Date().getFullYear()}</p>
       </div>
     </footer>
   );

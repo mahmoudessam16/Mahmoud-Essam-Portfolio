@@ -1,6 +1,6 @@
-# Mahmoud Essam — Field Studies
+# Mahmoud Essam Portfolio
 
-A calm, notebook-style portfolio: warm ruled paper, an ink-drawn 3D planet in the margin,
+A calm, notebook-style portfolio: warm ruled paper, hand-drawn margin doodles,
 and engineering case studies with a tiny Rubik's cube that solves itself as you read.
 
 ## Run it
@@ -20,7 +20,6 @@ Requires Node.js 20+.
 | All copy (hero, case studies, about, links) | `src/data/site.ts` |
 | Colours, fonts, paper lines, cube & intro styles | `src/app/globals.css` |
 | Handwritten intro (≤1.6s, click to skip, reduced-motion aware) | `src/components/Intro.tsx` |
-| Ink planet (React Three Fiber + drei, lazy-loaded) | `src/components/planet/` |
 | Case study + scroll-driven cube | `src/components/CaseStudy.tsx`, `MiniCube.tsx`, `src/lib/cube.ts` |
 
 ### Adding a case study
