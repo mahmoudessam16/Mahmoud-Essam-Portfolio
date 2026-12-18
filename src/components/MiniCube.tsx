@@ -7,12 +7,12 @@ import { parse, solveStates, transformsAt, type Vec } from "@/lib/cube";
 // Muted, paper-friendly versions of the classic cube colours.
 // Coordinates are CSS: −y is up, +z faces the reader.
 const STICKERS: Record<string, string> = {
-  "1,0,0": "#b8675c", // right  — red
-  "-1,0,0": "#c99260", // left   — orange
-  "0,-1,0": "#f3efe6", // up     — white
-  "0,1,0": "#d6bd74", // down   — yellow
-  "0,0,1": "#7d9b80", // front  — green
-  "0,0,-1": "#5f7f9c", // back   — blue
+  "1,0,0": "#c2503f", // right  — red
+  "-1,0,0": "#dc8a3e", // left   — orange
+  "0,-1,0": "#fdfbf6", // up     — white
+  "0,1,0": "#e4bf45", // down   — yellow
+  "0,0,1": "#5f9a63", // front  — green
+  "0,0,-1": "#3f72a6", // back   — blue
 };
 
 const FACES: { n: Vec; t: string }[] = [

@@ -28,6 +28,15 @@ Add an object to `studies` in `src/data/site.ts`. `scramble` is ordinary cube no
 (`R U F' L …`, quarter turns only). The cube starts in that scramble and plays the exact
 inverse as the reader scrolls from *The problem* to *The result*.
 
+### Adding screenshots and real numbers
+Each study in `src/data/site.ts` has:
+- `figure`: the taped field photo between *Thinking & solution* and *The result*. Until you add
+  an `image`, it shows an ink sketch of the `sketch` steps. To use a screenshot, drop it in
+  `public/studies/` and set `image: { src: "/studies/your-file.png", width: 1600, height: 1000 }`.
+  Remove `figure` entirely to hide the slot.
+- `result.metrics`: the impact strip. Add or replace items like
+  `{ value: "120", label: "active users" }` or `{ value: "40 h", label: "saved per month" }`.
+
 ### Deploy
 Push to GitHub and import the repo on vercel.com/new. Set `NEXT_PUBLIC_SITE_URL`
 to your domain so canonical URLs and the sitemap use it.

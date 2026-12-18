@@ -43,8 +43,31 @@ export type Study = {
   scramble: string; // cube notation; the cube solves it as you read
   problem: string;
   approach: { lead: string; points: string[] };
-  result: { lead: string; facts: { value: string; label: string }[] };
+  /**
+   * The taped figure between "Thinking & solution" and "The result".
+   * Without `image` it shows an ink sketch of `sketch` (the system's parts, in order).
+   * To use a real screenshot: put it in /public/studies/ and set
+   *   image: { src: "/studies/crm-dashboard.png", width: 1600, height: 1000 }
+   */
+  figure?: {
+    caption: string;
+    alt: string;
+    sketch: string[];
+    image?: { src: string; width: number; height: number };
+  };
+  result: {
+    lead: string;
+    /**
+     * Impact strip. 1–4 items read best. Swap in real figures as you get them, e.g.
+     *   { value: "120", label: "active users" }
+     *   { value: "40 h", label: "saved per month on payroll prep" }
+     *   { value: "7", label: "modules shipped" }
+     */
+    metrics: Metric[];
+  };
 };
+
+export type Metric = { value: string; label: string };
 
 export const studies: Study[] = [
   {
@@ -68,9 +91,14 @@ export const studies: Study[] = [
         "Moved the sites to a DigitalOcean VPS (Nginx, aaPanel) for speed and SEO.",
       ],
     },
+    figure: {
+      caption: "Fig. 01 — From fingerprint to timesheet",
+      alt: "Sketch of the attendance pipeline: Hikvision terminal, webhook, Laravel rules engine, MySQL, Filament dashboard.",
+      sketch: ["Hikvision", "Webhook", "Laravel rules", "MySQL", "Filament"],
+    },
     result: {
       lead: "Live in production and used every day. Now growing a ClickUp/Jira-style project-management module.",
-      facts: [
+      metrics: [
         { value: "~6 wk", label: "empty repo → production" },
         { value: "1", label: "engineer, end to end" },
         { value: "Daily", label: "in real use" },
@@ -97,9 +125,14 @@ export const studies: Study[] = [
         "Built each step as part of the shared multi-tenant platform, not as a one-off.",
       ],
     },
+    figure: {
+      caption: "Fig. 02 — The rental module, end to end",
+      alt: "Sketch of the rental workflow: properties, contracts, approvals, reports.",
+      sketch: ["Properties", "Contracts", "Approvals", "Reports"],
+    },
     result: {
       lead: "The Real Estate Rental Management module was built inside the ERP, alongside platform-wide validation and RBAC.",
-      facts: [
+      metrics: [
         { value: "1,500+", label: "organizations on the platform" },
         { value: "4", label: "stages: property → report" },
       ],
@@ -125,9 +158,14 @@ export const studies: Study[] = [
         "Background jobs orchestrated by Inngest, outside the request cycle.",
       ],
     },
+    figure: {
+      caption: "Fig. 03 — Request path vs. background work",
+      alt: "Sketch of the store architecture: Next.js storefront, Clerk auth, MongoDB orders, Inngest background jobs.",
+      sketch: ["Storefront", "Clerk", "MongoDB", "Inngest"],
+    },
     result: {
       lead: "A complete e-commerce platform: catalog, admin dashboards, RBAC, order workflows and background jobs.",
-      facts: [
+      metrics: [
         { value: "RBAC", label: "admin roles built in" },
         { value: "Async", label: "jobs via Inngest" },
       ],

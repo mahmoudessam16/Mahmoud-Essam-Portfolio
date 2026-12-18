@@ -17,7 +17,7 @@ export function Work() {
         </p>
       </Reveal>
       {studies.map((s) => (
-        <CaseStudy key={s.id} study={s} />
+        <CaseStudy key={s.id} study={s} total={studies.length} />
       ))}
     </section>
   );

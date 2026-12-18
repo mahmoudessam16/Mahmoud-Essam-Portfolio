@@ -3,11 +3,12 @@
 import { useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import type { Study } from "@/data/site";
+import { FieldFigure } from "./FieldFigure";
 import { MiniCube } from "./MiniCube";
 
 const STEPS = ["The problem", "Thinking & solution", "The result"] as const;
 
-export function CaseStudy({ study }: { study: Study }) {
+export function CaseStudy({ study, total }: { study: Study; total: number }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
@@ -29,10 +30,21 @@ export function CaseStudy({ study }: { study: Study }) {
   const status = solved ? "Solved" : step === 0 ? "Scrambled" : "Solving";
 
   return (
-    <article ref={ref} id={`study-${study.id}`} className="relative grid gap-x-12 border-t border-rule-strong pt-10 pb-20 lg:grid-cols-[150px_1fr] lg:pt-14 lg:pb-28">
+    <article ref={ref} id={`study-${study.id}`} aria-labelledby={`study-${study.id}-title`} className="relative grid gap-x-12 pt-10 pb-24 lg:grid-cols-[150px_1fr] lg:pt-16 lg:pb-36">
+      {/* Notebook divider: case number in the margin, double rule across. */}
+      <div aria-hidden className="col-span-full mb-10 flex items-center gap-5 lg:mb-14 lg:grid lg:grid-cols-[150px_1fr_auto] lg:gap-12">
+        <span className="font-serif text-[2.6rem] leading-none text-accent lg:text-[3.4rem]">{study.id}</span>
+        <span className="study-rule flex-1" />
+        <span className="meta hidden sm:inline">
+          Field study {study.id} of {String(total).padStart(2, "0")}
+        </span>
+      </div>
       {/* The cube: a sticky bar on phones, a sticky margin note on desktop. */}
-      <aside className="sticky top-16 z-20 -mx-5 mb-8 flex items-center gap-5 border-b border-rule bg-paper/92 px-5 py-3 backdrop-blur-sm lg:top-32 lg:mx-0 lg:mb-0 lg:block lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-        <MiniCube scramble={study.scramble} progress={solve} size={56} />
+      <aside className="sticky top-16 z-20 -mx-5 mb-8 flex items-center gap-5 border-b border-rule bg-paper px-5 py-3 lg:top-28 lg:mx-0 lg:mb-0 lg:block lg:self-start lg:border-0 lg:bg-transparent lg:p-0">
+        <div className="cube-slot group relative">
+          <MiniCube scramble={study.scramble} progress={solve} size={72} />
+          <span role="tooltip" className="cube-tip">Scroll to solve — PB 1:24</span>
+        </div>
         <div className="lg:mt-7">
           <p className="meta">
             Step 0{step + 1} <span className="text-rule-strong">/</span> 03
@@ -56,7 +68,7 @@ export function CaseStudy({ study }: { study: Study }) {
           <p className="meta">
             <span className="text-accent">{study.id} / Field study</span> · {study.context} · {study.year}
           </p>
-          <h3 className="mt-4 font-serif text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.12] tracking-[-0.01em]">{study.title}</h3>
+          <h3 id={`study-${study.id}-title`} className="mt-4 font-serif text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.12] tracking-[-0.01em]">{study.title}</h3>
           <p className="mt-4 text-lg text-muted">{study.summary}</p>
           <p className="mt-5 font-mono text-xs text-muted">
             <span className="text-ink">Role</span> — {study.role}
@@ -85,10 +97,18 @@ export function CaseStudy({ study }: { study: Study }) {
             </ul>
           </Step>
 
+          {study.figure && (
+            <li className="relative grid grid-cols-[1.75rem_1fr] gap-4 pb-16 md:grid-cols-[2.5rem_1fr] md:gap-6 md:pb-24">
+              <span aria-hidden className="absolute top-0 bottom-0 left-[0.6rem] w-px bg-rule-strong md:left-[1.05rem]" />
+              <span aria-hidden />
+              <FieldFigure figure={study.figure} id={study.id} tilt={Number(study.id) % 2 ? -0.7 : 0.6} />
+            </li>
+          )}
+
           <Step n={3} active={step >= 2} title={STEPS[2]} last>
             <p className="text-[1.15rem] leading-8">{study.result.lead}</p>
             <dl className="mt-8 flex flex-col gap-px overflow-hidden rounded-[3px] border border-rule-strong bg-rule-strong sm:flex-row">
-              {study.result.facts.map((f) => (
+              {study.result.metrics.map((f) => (
                 <div key={f.label} className="flex-1 bg-paper-2 px-4 py-4">
                   <dt className="sr-only">{f.label}</dt>
                   <dd>
@@ -108,7 +128,7 @@ export function CaseStudy({ study }: { study: Study }) {
 function Step({ n, title, active, last, children }: { n: number; title: string; active: boolean; last?: boolean; children: React.ReactNode }) {
   return (
     <li className={`relative grid grid-cols-[1.75rem_1fr] gap-4 md:grid-cols-[2.5rem_1fr] md:gap-6 ${last ? "" : "pb-16 md:pb-24"}`}>
-      {!last && <span aria-hidden className="absolute top-8 bottom-2 left-[0.6rem] w-px bg-rule-strong md:left-[1.05rem]" />}
+      {!last && <span aria-hidden className="absolute top-8 bottom-0 left-[0.6rem] w-px bg-rule-strong md:left-[1.05rem]" />}
       <span
         aria-hidden
         className={`grid size-[1.3rem] place-items-center rounded-full border font-mono text-[10px] transition-colors duration-500 md:size-[2.2rem] md:text-xs ${active ? "border-accent bg-accent text-paper-2" : "border-rule-strong bg-paper text-muted"}`}

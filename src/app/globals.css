@@ -100,7 +100,7 @@ body {
   background: rgb(250 248 243 / 0.7);
 }
 
-/* Ink stamp links: a quiet border that fills with ink on hover. */
+/* Ink stamp links: on hover the ink shifts, like a stamp pressed slightly off. */
 .stamp {
   display: inline-flex;
   align-items: center;
@@ -113,10 +113,17 @@ body {
   padding: 11px 16px;
   border: 1.5px solid currentColor;
   border-radius: 4px;
-  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px rgb(74 111 138 / 0.35);
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px rgb(74 111 138 / 0.35), 0 0 0 0 rgb(74 111 138 / 0);
+  transition: color 0.25s ease, translate 0.25s ease, box-shadow 0.25s ease;
 }
-.stamp:hover { background: var(--color-accent); color: var(--color-paper-2); transform: rotate(-1deg); }
+.stamp:hover,
+.stamp:focus-visible {
+  color: var(--color-ink);
+  translate: -1.5px -1.5px;
+  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px rgb(30 36 43 / 0.35), 3px 3px 0 0 rgb(74 111 138 / 0.28);
+}
+.stamp span { transition: translate 0.25s ease; }
+.stamp:hover span { translate: 2px -1px; }
 
 .link-ink {
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
@@ -125,11 +132,26 @@ body {
 .link-ink:hover { background-size: 0 1px; background-position: 100% 100%; }
 
 /* ── Mini Rubik's cube (CSS 3D, driven by scroll) ─────────── */
-.cube-stage { perspective: 420px; flex-shrink: 0; }
+/* The slot reserves the box; the stage is always 72px and is scaled
+   down on phones, so the 3D maths never changes between breakpoints. */
+.cube-slot { width: 56px; height: 56px; flex-shrink: 0; }
+.cube-slot .cube-stage { transform: scale(0.7778); transform-origin: 0 0; }
+@media (min-width: 1024px) {
+  .cube-slot { width: 72px; height: 72px; }
+  .cube-slot .cube-stage { transform: none; }
+}
+.cube-stage {
+  perspective: 460px;
+  -webkit-perspective: 460px;
+  isolation: isolate; /* own stacking context: no clipping by sticky parents */
+  /* The shadow lives here: a filter on a preserve-3d element would flatten it. */
+  filter: drop-shadow(0 3px 3px rgb(30 36 43 / 0.18));
+}
 .cube-body {
   position: relative;
   width: 100%;
   height: 100%;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   transform: rotateX(-26deg) rotateY(-36deg);
 }
@@ -137,19 +159,90 @@ body {
   position: absolute;
   left: 50%;
   top: 50%;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   will-change: transform;
 }
 .cubie-face {
   position: absolute;
   inset: 0;
-  background: #2b3239;
+  background: #1b2026;
+  border-radius: 2px;
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 .cubie-face span {
   position: absolute;
-  inset: 8%;
-  border-radius: 18%;
+  inset: 7%;
+  border-radius: 16%;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.25);
+}
+
+/* Quiet tooltip on the cube. */
+.cube-tip {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 12px);
+  translate: -50% 4px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--color-paper-2);
+  background: var(--color-ink);
+  padding: 6px 9px;
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, translate 0.2s ease;
+  z-index: 5;
+}
+.cube-tip::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  translate: -50% 0;
+  rotate: 45deg;
+}
+.cube-slot:hover .cube-tip { opacity: 1; translate: -50% 0; }
+@media (max-width: 1023px) {
+  .cube-tip { left: 0; translate: 0 4px; }
+  .cube-tip::before { left: 24px; }
+  .cube-slot:hover .cube-tip { translate: 0 0; }
+}
+
+/* Divider between field studies: a double notebook rule. */
+.study-rule {
+  height: 4px;
+  border-top: 1px solid var(--color-rule-strong);
+  border-bottom: 1px solid var(--color-rule-strong);
+}
+
+/* Taped field photo. */
+.field-photo {
+  position: relative;
+  margin: 0;
+  padding: 12px 12px 14px;
+  background: var(--color-paper-2);
+  border: 1px solid rgb(74 111 138 / 0.18);
+  box-shadow: 0 1px 2px rgb(92 74 50 / 0.08), 0 12px 28px -14px rgb(92 74 50 / 0.28);
+}
+.field-photo .tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 92px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -2.5deg;
+  background: rgb(74 111 138 / 0.2);
+  border-left: 1px dashed rgb(74 111 138 / 0.25);
+  border-right: 1px dashed rgb(74 111 138 / 0.25);
+  backdrop-filter: blur(0.5px);
 }
 
 /* ── Intro: the name is written onto the first ruled line ── */
@@ -191,4 +284,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }
+  .stamp, .stamp span, .cube-tip { transition: none; }
 }
