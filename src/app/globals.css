@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f3ec;
+  --color-paper-2: #faf8f3;
+  --color-ink: #1e242b;
+  --color-muted: #526473;
+  --color-accent: #4a6f8a;
+  --color-rule: rgb(74 111 138 / 0.14);
+  --color-rule-strong: rgb(74 111 138 / 0.3);
+
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), cursive;
+}
+
+:root {
+  --line: 32px; /* ruled-line pitch */
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-paper);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: rgb(74 111 138 / 0.22); }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ── The notebook ──────────────────────────────────────────
+   Ruled lines and the margin rule sit ABOVE the planet canvas
+   and BELOW the content, so the planet looks drawn under them. */
+.notebook { position: relative; isolation: isolate; }
+.notebook::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, transparent 0 calc(var(--margin) - 1px), rgb(74 111 138 / 0.22) calc(var(--margin) - 1px) var(--margin), transparent var(--margin)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), var(--color-rule) calc(var(--line) - 1px) var(--line));
+  --margin: 20px;
+}
+@media (min-width: 768px) { .notebook::before { --margin: 56px; } }
+@layer base {
+  /* In the base layer so utilities like `sticky` still win. */
+  .notebook > * { position: relative; z-index: 2; }
+}
+
+.planet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0 !important;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.planet-layer[data-ready] { opacity: 1; }
+@media (max-width: 767px) {
+  .planet-layer[data-ready] { opacity: 0.55; }
+}
+
+/* Small mono metadata used everywhere. */
+.meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  padding: 6px 9px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 3px;
+  color: var(--color-muted);
+  background: rgb(250 248 243 / 0.7);
+}
+
+/* Ink stamp links: a quiet border that fills with ink on hover. */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  padding: 11px 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px rgb(74 111 138 / 0.35);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.stamp:hover { background: var(--color-accent); color: var(--color-paper-2); transform: rotate(-1deg); }
+
+.link-ink {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.25s ease;
+}
+.link-ink:hover { background-size: 0 1px; background-position: 100% 100%; }
+
+/* ── Mini Rubik's cube (CSS 3D, driven by scroll) ─────────── */
+.cube-stage { perspective: 420px; flex-shrink: 0; }
+.cube-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-26deg) rotateY(-36deg);
+}
+.cubie {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.cubie-face {
+  position: absolute;
+  inset: 0;
+  background: #2b3239;
+  backface-visibility: hidden;
+}
+.cubie-face span {
+  position: absolute;
+  inset: 8%;
+  border-radius: 18%;
+}
+
+/* ── Intro: the name is written onto the first ruled line ── */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--color-paper);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), var(--color-rule) calc(var(--line) - 1px) var(--line));
+  animation: intro-out 0.4s ease 1.2s forwards;
+  cursor: pointer;
+}
+[data-intro="off"] .intro { display: none; }
+
+.intro-text {
+  font-family: var(--font-hand);
+  fill: transparent;
+  stroke: var(--color-ink);
+  stroke-width: 0.9;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: intro-ink 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.1s forwards, intro-fill 0.3s ease 0.8s forwards;
+}
+.intro-sweep { animation: intro-sweep 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.1s both; }
+.intro-nib {
+  animation: intro-nib 0.95s cubic-bezier(0.5, 0, 0.3, 1) 0.1s both, intro-lift 0.25s ease 1.05s forwards;
+}
+.intro-rule { stroke-dasharray: 1; animation: intro-rule 0.5s ease both; }
+
+@keyframes intro-ink { to { stroke-dashoffset: 0; } }
+@keyframes intro-fill { to { fill: var(--color-ink); stroke-width: 0; } }
+@keyframes intro-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes intro-nib { from { transform: translateX(0); } to { transform: translateX(500px); } }
+@keyframes intro-lift { to { opacity: 0; transform: translate(510px, -14px); } }
+@keyframes intro-rule { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+}
